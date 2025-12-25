@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>VagaCerta</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;background:#f2f2f2;text-align:center;padding:20px}
+.card{background:#fff;padding:20px;max-width:420px;margin:auto;border-radius:10px}
+input,textarea,button{width:100%;padding:10px;margin:6px 0}
+button{background:#2e7d32;color:#fff;border:none;border-radius:6px;font-size:16px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div class="card" id="home">
+<h2>VagaCerta</h2>
+<button onclick="show('cadastro')">Criar conta</button>
+<button onclick="show('login')">Entrar</button>
+</div>
+
+<div class="card hidden" id="cadastro">
+<h3>Criar conta</h3>
+<input id="emailCad" placeholder="Email">
+<input id="senhaCad" type="password" placeholder="Senha (mín. 6)">
+<button onclick="cadastrar()">Cadastrar</button>
+</div>
+
+<div class="card hidden" id="login">
+<h3>Login</h3>
+<input id="emailLog" placeholder="Email">
+<input id="senhaLog" type="password" placeholder="Senha">
+<button onclick="login()">Entrar</button>
+</div>
+
+<div class="card hidden" id="curriculo">
+<h3>Currículo</h3>
+<input id="nome" placeholder="Nome completo">
+<input id="funcao" placeholder="Função desejada">
+<textarea id="exp" placeholder="Experiência"></textarea>
+<button onclick="salvarCurriculo()">Salvar currículo</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged }
+from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc }
+from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD8xWnS4JdZN43oy0rdYZ4KT9ZRtlKOEL8",
+  authDomain: "meu-curriculo-1fb6e.firebaseapp.com",
+  projectId: "meu-curriculo-1fb6e",
+  storageBucket: "meu-curriculo-1fb6e.firebasestorage.app",
+  messagingSenderId: "573657294576",
+  appId: "1:573657294576:web:88823f2ed258f05d8c8435"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let usuario = null;
+
+onAuthStateChanged(auth, u => {
+  usuario = u;
+});
+
+window.show = id => {
+  document.querySelectorAll(".card").forEach(c=>c.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+};
+
+window.cadastrar = () => {
+  createUserWithEmailAndPassword(auth,emailCad.value,senhaCad.value)
+  .then(()=>show("curriculo"))
+  .catch(e=>alert(e.message));
+};
+
+window.login = () => {
+  signInWithEmailAndPassword(auth,emailLog.value,senhaLog.value)
+  .then(()=>show("curriculo"))
+  .catch(e=>alert(e.message));
+};
+
+window.salvarCurriculo = async () => {
+  if(!usuario){
+    alert("Aguarde um segundo e tente novamente");
+    return;
+  }
+  await setDoc(doc(db,"curriculos",usuario.uid),{
+    nome:nome.value,
+    funcao:funcao.value,
+    experiencia:exp.value,
+    criadoEm:new Date()
+  });
+  alert("Currículo enviado com sucesso!");
+};
+</script>
+
+</body>
+</html>
